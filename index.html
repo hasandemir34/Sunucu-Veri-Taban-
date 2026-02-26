@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Veri Listeleme</title>
+</head>
+<body>
+
+<h2>Öğrenciler</h2>
+<div id="liste">Yükleniyor...</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm"
+
+// 1) Supabase bağlantısı
+const supabase = createClient(
+    "https://ycboudjgsacqwwdotwbh.supabase.co",
+    "sb_publishable_x5GkG1mdlaEm511Pwlbs5w_WOB-IiDu")
+
+    
+// 2) Verileri getir
+async function verileriGetir() {
+
+    const liste = document.getElementById("liste")
+
+    const sonuc = await supabase
+        .from("öğrenciler")
+        .select("*")
+
+    // 3) Hata kontrolü
+    if (sonuc.error) {
+        liste.textContent = "Hata oluştu!"
+        return
+    }
+
+    const veriler = sonuc.data
+
+    if (!veriler || veriler.length === 0) {
+        liste.textContent = "Kayıt yok."
+        return
+    }
+
+    // 4) Ekrana yaz
+    let html = ""
+
+    for (let i = 0; i < veriler.length; i++) {
+        html += `
+            <div>
+                <pre>${JSON.stringify(veriler[i], null, 2)}</pre>
+            </div>
+        `
+    }
+
+    liste.innerHTML = html
+}
+
+verileriGetir()
+</script>
+
+</body>
+</html>
